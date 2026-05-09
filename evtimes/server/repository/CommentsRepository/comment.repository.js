@@ -45,7 +45,9 @@ export const updateComment = async (id, content) => {
   return await Comment.findByIdAndUpdate(
     id,
     { content, isEdited: true },
-    { new: true }
+    { returnDocument: "after"
+      
+     }
   );
 };
 

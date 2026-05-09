@@ -11,10 +11,12 @@ export async function PUT(req, context) {
       throw new Error("Invalid ID");
     }
     const body = await req.json();
-
+   
+    
     // const token = req.headers.get("authorization")?.split(" ")[1];
      const token = req.cookies.get("token")?.value;
     
+
     const decoded = verifyToken(token);
 
     const updatedNews = await updateNewsHandler(id, body, decoded);

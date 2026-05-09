@@ -2,6 +2,8 @@ import { writeFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
 import { authMiddleware } from "@/server/middleware/auth.middleware";
+import fs from "fs";
+
 
 export async function POST(req) {
   try {
@@ -72,13 +74,20 @@ export async function POST(req) {
       .substring(7)}.${ext}`;
 
     const uploadDir = path.join(process.cwd(), "public/newsCoverImages");
+
+     if (!fs.existsSync(uploadDir)) { //making directoiry if not exists
+  fs.mkdirSync(uploadDir, { recursive: true });
+   }
+
     const filePath = path.join(uploadDir, fileName);
+  
+ 
 
     //  Save file
     await writeFile(filePath, buffer);
 
     //  Public URL
-    const fileUrl = `/uploads/${fileName}`;
+    const fileUrl = `/newsCoverImages/${fileName}`;
 
     return NextResponse.json({
       success: true,
