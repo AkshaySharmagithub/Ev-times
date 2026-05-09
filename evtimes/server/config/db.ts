@@ -12,8 +12,10 @@ export const connectDB = async () => {
 
     await mongoose.connect(MONGODB_URI);
 
-    console.log("✅ MongoDB connected");
-  } catch (error) {
-    console.log("❌ DB ERROR:", error);
-  }
+  await mongoose.connect(MONGODB_URI);
+
+ await mongoose.connection.syncIndexes();
+
+
+  console.log("✅ MongoDB connected");
 };

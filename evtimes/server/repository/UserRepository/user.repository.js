@@ -1,6 +1,8 @@
 import User from "@/server/model/UserModel/user.model";
-import News from "@/server/model/NewsModel/news.model";
+import Like from "@/server/model/LikeModel/like.model";
+
 import mongoose from "mongoose";
+
 export const createUser = async (data) => {
   return await User.create(data);
 };
@@ -9,13 +11,18 @@ export const getAllUsers = async () => {
   return await User.find().select("-password"); // excluding password
 };
 
+
 export const findUserByEmail = async (email) => {
   return await User.findOne({ email });
 };
 
+
+
 export const findUserByName = async (name) => {
   return await  User.findOne({  name });
-}
+};
+
+
 
 export const findUserById = async (userId) => {
   return await User.findById(userId);
@@ -32,25 +39,30 @@ export const updateLastLogin = async (id) => {
   });
 };
 
-export const addLikedNews = async (userId, newsId) => {
-  const user = await User.findById(userId).select("likedNews");
+export const addLikedNews = async (userId, newsId) => {//made on  6 may 2026
+  // return await User.findByIdAndUpdate(
+  //   userId,
+  //   { $addToSet: { likedNews: newsId } },
+  //   { new: true }
+  // );
 
-  if (!user) {
-    throw new Error("User not found");
-  }
+ await Like.create({ user: userId, news: newsId });   
 
-  const alreadyLiked = user.likedNews.some((id) => id.toString() === newsId);
+ return {
+    liked: true,
+    message: "News liked",
+  };
 
-  if (alreadyLiked) {
-    await User.findByIdAndUpdate(userId, { $pull: { likedNews: newsId } });
-    await News.findByIdAndUpdate(newsId, { $pull: { likes: userId } });
-    return { liked: false };
-  }
-
-  await User.findByIdAndUpdate(userId, { $addToSet: { likedNews: newsId } });
-  await News.findByIdAndUpdate(newsId, { $addToSet: { likes: userId } });
-  return { liked: true };
 };
+
+export const removeLikedNews = async (userId, newsId) => {//made on  6 may 2026
+  await Like.findOneAndDelete({ user: userId, news: newsId });
+  return {
+    liked: false,
+    message: "News unliked",
+  };
+};
+
 
 export const addBookmark = async (userId, newsId) => {
   const user = await User.findById(userId).select("bookmarks");

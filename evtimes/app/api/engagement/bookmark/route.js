@@ -1,17 +1,6 @@
 import { NextResponse } from "next/server";
 import { bookmarkNews } from "@/server/controller/user.controller/user.controller";
-import { connectDB } from "@/server/config/db";
-import { verifyToken } from "@/server/utils/jwt";
-
-function getUserId(req) {
-  const token = req.cookies.get("token")?.value;
-  if (!token) {
-    throw new Error("Login required");
-  }
-
-  const user = verifyToken(token);
-  return user.userId;
-}
+import { authMiddleware } from "@/server/middleware/auth.middleware";
 
 export async function POST(req) {
   try {
