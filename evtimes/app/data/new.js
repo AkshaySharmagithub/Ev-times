@@ -1,6 +1,6 @@
 export async function getNews() {
   try {
-    const res = await fetch("http://localhost:3000/api/admin/fetchNews", {
+    const res = await fetch("/api/admin/fetchNews", {
       cache: "no-store", // 🔥 important for fresh data
     });
 

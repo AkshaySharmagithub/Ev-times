@@ -114,6 +114,21 @@ export default function News() {
 
                 return (
                   <article key={item._id || index} className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4">
+                    <div className="mb-4 overflow-hidden rounded-2xl border border-gray-100 bg-white">
+                      {item.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.image}
+                          alt={item.title || "News image"}
+                          className="h-44 w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-44 items-center justify-center text-xs text-gray-400">
+                          No image
+                        </div>
+                      )}
+                    </div>
+
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="text-sm font-semibold text-gray-800">{item.title || "No title"}</h3>
@@ -172,13 +187,14 @@ export default function News() {
             </div>
 
             <div className="hidden overflow-x-auto md:block">
-              <table className="w-full min-w-[860px] text-sm">
+              <table className="w-full min-w-[1040px] text-sm">
                 <thead>
                   <tr className="bg-gray-50 text-left text-xs uppercase text-gray-400">
-                    <th className="w-[20%] px-6 py-3">Title</th>
-                    <th className="w-[30%] px-6 py-3">Content</th>
-                    <th className="w-[25%] px-6 py-3">Author</th>
-                    <th className="w-[15%] px-6 py-3">Date</th>
+                    <th className="w-[14%] px-6 py-3">Image</th>
+                    <th className="w-[18%] px-6 py-3">Title</th>
+                    <th className="w-[26%] px-6 py-3">Content</th>
+                    <th className="w-[22%] px-6 py-3">Author</th>
+                    <th className="w-[10%] px-6 py-3">Date</th>
                     <th className="w-[10%] px-6 py-3">Action</th>
                   </tr>
                 </thead>
@@ -190,6 +206,21 @@ export default function News() {
 
                     return (
                       <tr key={item._id || index} className="hover:bg-gray-50">
+                        <td className="px-6 py-4">
+                          <div className="flex h-16 w-24 items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-gray-50">
+                            {item.image ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={item.image}
+                                alt={item.title || "News image"}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <span className="text-[11px] text-gray-400">No image</span>
+                            )}
+                          </div>
+                        </td>
+
                         <td className="px-6 py-4">
                           <span className="font-medium text-gray-800">{item.title || "No title"}</span>
                           {item.category ? (

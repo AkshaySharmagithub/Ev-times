@@ -1,4 +1,4 @@
-import { writeFile } from "fs/promises";
+import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
 import { authMiddleware } from "@/server/middleware/auth.middleware";
@@ -83,7 +83,8 @@ export async function POST(req) {
   
  
 
-    //  Save file
+    await mkdir(uploadDir, { recursive: true });
+
     await writeFile(filePath, buffer);
 
     //  Public URL

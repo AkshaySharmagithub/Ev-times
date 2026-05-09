@@ -1,4 +1,4 @@
-import { createFavourite, getFavouritesByUserId, deleteFavourite, deleteFavouriteById } from "../../repository/FavouriteRepository/favourite.repository";
+import { createFavourite, getFavouritesByUserId, deleteFavourite, deleteFavouriteById } from "@/server/repository/FavouriteRepository/favourite.repository";
  import { NextResponse } from "next/server";
 
  const addFavourite = async (body) => {
@@ -14,8 +14,8 @@ import { createFavourite, getFavouritesByUserId, deleteFavourite, deleteFavourit
 const removeFavourite = async (body) => {
     const { userId, newsId } = body;
     try {
-        await deleteFavourite({userId, newsId});
-        // return NextResponse.json({ message: "Favourite removed" }, { status: 200 });
+        await deleteFavourite(userId, newsId);
+        return { message: "Favourite removed" };
     } catch (error) {
         return NextResponse.json({ error: error.message }, { status: 400 });
     }
@@ -26,7 +26,7 @@ const removeFavouriteById = async (id) => {
     try { 
 
         await deleteFavouriteById(id);
-        // return NextResponse.json({ message: "Favourite removed" }, { status: 200 });
+        return { message: "Favourite removed" };
     } catch (error) {
         return NextResponse.json({ error: error.message }, { status: 400 });
     }

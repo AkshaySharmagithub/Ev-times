@@ -30,4 +30,19 @@ export const bookmarkNews = async (userId, newsId) => {
   return await addBookmark(userId, newsId);
 };
 
+export const fetchLikedNews = async (userId) => {
+  if (!userId) {
+    throw new Error("UserId required");
+  }
+
+  return await getLikedNewsByUser(userId);
+};
+
+export const fetchLikeStatus = async (userId, newsId) => {
+  if (!userId || !newsId) {
+    throw new Error("UserId and NewsId required");
+  }
+
+  return await getUserLikeStatus(userId, newsId);
+};
 

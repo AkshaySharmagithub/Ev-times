@@ -4,26 +4,23 @@ import { authMiddleware } from "@/server/middleware/auth.middleware";
 
 export async function POST(req) {
   try {
+    await connectDB();
     const body = await req.json();
-    const { type, newsId } = body;
+    const { newsId } = body;
 
-    
-    const user = authMiddleware(req);
-    const userId = user.userId;
+    const userId = getUserId(req);
 
    
       const result = await bookmarkNews(userId, newsId);
       return NextResponse.json({
-        message: "News bookmarked",
+        message: result.bookmarked ? "News bookmarked" : "Bookmark removed",
         data: result,
       });
     
 
    
   } catch (err) {
-    return NextResponse.json(
-      { error: err.message },
-      { status: 400 }
-    );
+    const status = err.message === "Login required" ? 401 : 400;
+    return NextResponse.json({ error: err.message }, { status });
   }
 }

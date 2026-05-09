@@ -1,11 +1,12 @@
 import Favourite from "@/server/model/Favourite/favourite.model";
-import News from "@/server/model/NewsModel/news.model";
-import User from "@/server/model/UserModel/user.model";    
 import mongoose from "mongoose";
 
 const createFavourite = async (userId, newsId) => {
-  const favourite = new Favourite({ userId, newsId });
-  return await favourite.save();
+  return await Favourite.findOneAndUpdate(
+    { userId, newsId },
+    { $setOnInsert: { userId, newsId } },
+    { new: true, upsert: true }
+  );
 };
 
 const deleteFavourite = async (userId, newsId) => {

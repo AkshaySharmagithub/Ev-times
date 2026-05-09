@@ -63,7 +63,7 @@ export const getNewsBySlug = async (slug) => {
 //  UPDATE NEWS
 export const updateNews = async (id, data) => {
   return await News.findByIdAndUpdate(id, data, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,// running validators true to ensure data integrity
   });
 };
@@ -78,7 +78,7 @@ export const incrementViews = async (id) => {
   return await News.findByIdAndUpdate(
     id,
     { $inc: { views: 1 } },
-    { new: true }
+    { returnDocument: "after" }
   );
 };
 
@@ -113,7 +113,7 @@ export const changeNewsStatus = async (newsId, status) => {
 export const incrementCommentCount = async (newsId) => {
   return await News.findByIdAndUpdate(  newsId,
     { $inc: { commentsCount: 1 } },
-    { new: true }
+    { returnDocument: "after" }
   );
 }
 

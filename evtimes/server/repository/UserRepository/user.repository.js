@@ -65,11 +65,49 @@ export const removeLikedNews = async (userId, newsId) => {//made on  6 may 2026
 
 
 export const addBookmark = async (userId, newsId) => {
-  return await User.findByIdAndUpdate(
-    userId,
-    { $addToSet: { bookmarks: newsId } },
-    { new: true }
-  );
+  const user = await User.findById(userId).select("bookmarks");
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  const alreadyBookmarked = user.bookmarks.some((id) => id.toString() === newsId);
+
+  if (alreadyBookmarked) {
+    await User.findByIdAndUpdate(userId, { $pull: { bookmarks: newsId } });
+    return { bookmarked: false };
+  }
+
+  await User.findByIdAndUpdate(userId, { $addToSet: { bookmarks: newsId } });
+  return { bookmarked: true };
+};
+
+export const getLikedNewsByUser = async (userId) => {
+  const user = await User.findById(userId)
+    .select("likedNews")
+    .populate({
+      path: "likedNews",
+      select: "title slug description category image author views commentsCount publishedAt createdAt",
+      populate: { path: "author", select: "name email" },
+    });
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  return user.likedNews;
+};
+
+export const getUserLikeStatus = async (userId, newsId) => {
+  const user = await User.findById(userId).select("likedNews");
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  return {
+    liked: user.likedNews.some((id) => id.toString() === newsId),
+  };
 };
 
 // Update user by ID

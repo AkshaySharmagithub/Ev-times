@@ -15,7 +15,11 @@ export async function POST(req) {
       );
     }
 
-    const fav = await Favourite.create({ userId, newsId });
+    const fav = await Favourite.findOneAndUpdate(
+      { userId, newsId },
+      { $setOnInsert: { userId, newsId } },
+      { new: true, upsert: true }
+    );
 
     return Response.json({
       message: "Favourite created ✅",

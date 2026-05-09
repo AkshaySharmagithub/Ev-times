@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 :root {
   --blk: #0f1a06;
@@ -6,7 +6,7 @@
   --grn: #2d7a1f;
   --grn-xlight: #eaf3de;
   --grn-light: #c0dd97;
-  --grn-mid: #97c459;
+  --grn-mid: #d9dcd3;
   --grn-acc: #639922;
   --grn-dark: #27500a;
   --gry: #f5f7f2;
@@ -44,4 +44,24 @@ video,
 canvas {
   max-width: 100%;
   height: auto;
+}
+
+@layer utilities {
+  .animate-slow-pulse {
+    animation: slow-pulse 12s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .text-glow {
+    text-shadow: 0 0 20px rgba(124, 255, 133, 0.3);
+  }
+}
+
+@keyframes slow-pulse {
+  0%, 100% { opacity: 0.05; transform: scale(1); }
+  50% { opacity: 0.15; transform: scale(1.05); }
+}
+
+::selection {
+  background: #7cff85;
+  color: #0d1117;
 }

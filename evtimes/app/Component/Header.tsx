@@ -5,17 +5,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 type HeaderProps = {
-  isSidebarOpen: boolean;
-  isSidebarCollapsed: boolean;
   showSidebarToggle: boolean;
   onToggleSidebar: () => void;
 };
-
-const headerNavItems = [
-  { href: "/", label: "Home" },
-  { href: "/dashboard", label: "Dashboard" },
-];
-
+type HeaderUser = {
+  name?: string;
+  email?: string;
+};
 const pageMeta = [
   {
     match: (pathname: string) => pathname === "/dashboard",
@@ -42,8 +38,12 @@ const pageMeta = [
     eyebrow: "Desk Feed",
     title: "News",
   },
+  {
+    match: (pathname: string) => pathname.startsWith("/account"),
+    eyebrow: "Profile",
+    title: "Account Settings",
+  },
 ];
-
 function MenuIcon() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
@@ -51,11 +51,9 @@ function MenuIcon() {
     </svg>
   );
 }
-
 function getPageDetails(pathname: string) {
   return pageMeta.find((item) => item.match(pathname)) ?? pageMeta[0];
 }
-
 function getInitials(name?: string, email?: string) {
   const source = name?.trim() || email?.trim() || "U";
   return source
@@ -65,23 +63,24 @@ function getInitials(name?: string, email?: string) {
     .map((p) => p.charAt(0).toUpperCase())
     .join("");
 }
-
 export default function Header({
-  isSidebarOpen,
-  isSidebarCollapsed,
   showSidebarToggle,
   onToggleSidebar,
 }: HeaderProps) {
   const pathname = usePathname();
   const currentPage = getPageDetails(pathname);
 
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<HeaderUser | null>(null);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const u = localStorage.getItem("user");
-    if (u) setUser(JSON.parse(u));
+    try {
+      const storedUser = window.localStorage.getItem("user");
+      setUser(storedUser ? (JSON.parse(storedUser) as HeaderUser) : null);
+    } catch {
+      setUser(null);
+    }
   }, []);
 
   useEffect(() => {
@@ -93,13 +92,6 @@ export default function Header({
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
-
-  const isActive = (href: string) =>
-    href === "/"
-      ? pathname === href
-      : href === "/dashboard"
-      ? pathname === href
-      : pathname.startsWith(href);
 
   return (
     <header className="dashboard-topbar flex items-center justify-between px-4">
@@ -119,32 +111,9 @@ export default function Header({
           <h2 className="text-sm font-semibold text-gray-900">{currentPage.title}</h2>
         </div>
       </div>
-
-      {/* RIGHT */}
       <div className="flex items-center gap-4">
-
-        {/* NAV LINKS */}
-        <nav className="flex gap-3">
-          {headerNavItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`text-sm transition ${
-                isActive(item.href)
-                  ? "font-semibold text-green-600"
-                  : "text-gray-500 hover:text-gray-800"
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        {/* PROFILE DROPDOWN */}
         {user && (
           <div ref={ref} className="relative">
-
-            {/* Trigger button */}
             <button
               onClick={() => setOpen((prev) => !prev)}
               className="flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1 pl-1 pr-3 transition hover:bg-gray-50 active:scale-95"
@@ -155,7 +124,6 @@ export default function Header({
               <span className="hidden text-sm font-medium text-gray-700 sm:block">
                 {user.name}
               </span>
-              {/* chevron */}
               <svg
                 width="12"
                 height="12"
@@ -170,20 +138,14 @@ export default function Header({
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
-
-            {/* Dropdown */}
             {open && (
               <div className="absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl shadow-gray-100">
-
-                {/* User info */}
                 <div className="px-4 py-3">
                   <p className="text-sm font-semibold text-gray-900 truncate">{user.name}</p>
                   <p className="text-xs text-gray-400 truncate">{user.email}</p>
                 </div>
 
                 <div className="mx-3 border-t border-gray-100" />
-
-                {/* Links */}
                 <div className="px-2 py-2 space-y-0.5">
                   <Link
                     href="/account"
@@ -213,8 +175,6 @@ export default function Header({
                 </div>
 
                 <div className="mx-3 border-t border-gray-100" />
-
-                {/* Logout */}
                 <div className="px-2 py-2">
                   <button
                     onClick={() => {

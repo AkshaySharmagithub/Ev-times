@@ -9,7 +9,7 @@ export const createComment = async (data) => {
 // GET COMMENTS BY NEWS (with nested support later)
 export const getCommentsByNews = async (newsId) => {
   return await Comment.find({ news: newsId })
-    .populate("user", "username")
+    .populate("user", "name")
     .sort({ createdAt: -1 });
 };
 // GET SINGLE COMMENT
@@ -26,10 +26,10 @@ export const deleteComment = async (id, newsId) => {
   // return await Comment.findByIdAndDelete(id);
   // // await decrementCommentCount(newsId);
 
-const deletedComment = await Comment.findByIdAndDelete(id);
+  const deletedComment = await Comment.findByIdAndDelete(id);
 
   if (newsId) {
-     console.log("Decrementing count...",newsId);
+    console.log("Decrementing count...", newsId);
     await decrementCommentCount(newsId);
   }
 
@@ -70,5 +70,5 @@ export const toggleLike = async (commentId, userId) => {
 };
 
 export const getAllComments = async () => {
-  return await Comment.find().populate("user", "username").sort({ createdAt: -1 });
+  return await Comment.find().populate("user", "name").sort({ createdAt: -1 });
 }

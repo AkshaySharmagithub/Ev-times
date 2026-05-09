@@ -14,7 +14,7 @@ import { incrementCommentCount } from "@/server/repository/NewsRepository/news.r
 export const addComment = async (data) => {
   const { user,news, content, parentComment } = data;
 
-  if (!user || !news || !content) {
+  if (!news || !content) {
     throw new Error("Missing required fields");
   }
     await incrementCommentCount(news); // Increment comment count in news document
@@ -53,7 +53,9 @@ export const removeComment = async (commentId, user, newsId) => {
   }
  
 
-  if (comment.user.toString() !== userId) {
+  // Allow deletion if both are null (Guest) or if IDs match
+  const commentUserId = comment.user ? comment.user.toString() : null;
+  if (commentUserId !== userId) {
     throw new Error("Unauthorized");
   }
 
