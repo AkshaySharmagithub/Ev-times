@@ -1,19 +1,49 @@
 import News from "@/server/model/NewsModel/news.model";
 import User from "@/server/model/UserModel/user.model"
+
+
+
 // CREATE
 export const createNews = async (data) => {
-  return await News.create(data);
+  console.log("Creating news with data:", data); // debug
+  const id = data.author; // Assuming data.author is the userId string
+  const user = await User.findById(id).select("name");
+
+  if (!user) {
+    const error = new Error("Author not found");
+    error.status = 404;
+    throw error;
+  }
+
+  return await News.create({
+    ...data,
+    author: {
+      _id: data.author,        // ✅ userId string directly as _id
+      authorname: user.name, // ✅ fetched from DB
+    },
+  });
 };
 
 // GET ALL (with filters)
 export const getAllNewswithFilters = async (filter = {}, options = {}) => {
+  // return await News.find(filter)
+  //   .populate("author", "username email")
+  //   .sort({ createdAt: -1 });
+const page = options.page || 1;
+  const limit = options.limit || 10;
+
   return await News.find(filter)
-    .populate("author", "username email")
-    .sort({ createdAt: -1 });
+  .select("title slug description image createdAt author")
+    .sort({ createdAt: -1 })
+    .skip((page - 1) * limit)
+    .limit(limit)
+    .lean()
+    // .populate("author", "username");
+
 };
 
-export const getAllNews = async () => {
-  return await News.find()
+export const getAllNews = async (filter = {}) => {
+  return await News.find(filter)
     .populate("author", "username email")
     .sort({ createdAt: -1 });
 };
@@ -94,3 +124,20 @@ export const decrementCommentCount = async (newsId) => {
     { returnDocument: "after" }
   );
 }
+
+export const updateNewsCoverImage = async (newsId, imageUrl) => {
+  return await News.findByIdAndUpdate(
+    newsId,
+    { image: imageUrl },
+    { returnDocument: "after" }
+  );
+}
+
+
+export const incrementShareRepo = async (id) => {
+  return await News.findByIdAndUpdate(
+    id,
+    { $inc: { shares: 1 } },
+    { returnDocument: "after" }
+  );
+};

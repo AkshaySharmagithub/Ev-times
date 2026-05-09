@@ -1,7 +1,7 @@
 import { createFavourite, getFavouritesByUserId, deleteFavourite, deleteFavouriteById } from "../../repository/FavouriteRepository/favourite.repository";
  import { NextResponse } from "next/server";
 
-const addFavourite = async (body) => {
+ const addFavourite = async (body) => {
     const { userId, newsId } = body;
     try {
         const favourite = await createFavourite(userId, newsId);
@@ -48,4 +48,4 @@ const getUserFavourites = async (params) => {
         return NextResponse.json({ error: error.message }, { status: 400 });
     }   
 }
-export { addFavourite, removeFavourite, getUserFavourites };    
+export { addFavourite, removeFavourite, removeFavouriteById, getUserFavourites };    

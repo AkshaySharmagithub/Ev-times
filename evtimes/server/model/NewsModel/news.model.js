@@ -1,5 +1,8 @@
 import mongoose from "mongoose";
 
+
+
+
 const newsSchema = new mongoose.Schema(
   {
     title: {
@@ -23,19 +26,35 @@ const newsSchema = new mongoose.Schema(
       required: true,
     },
 
-    category: {
+    // category: {
+    //   type: String,
+    //   enum: ["vehicles", "charging", "policies", "battery_tech", "startups","market"],
+    //   required: true,
+    // },
+    category:[ {
+      _id:{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
+      required: true,},
+       name: {
       type: String,
-      enum: ["vehicles", "charging", "policies", "battery_tech", "startups","market"],
       required: true,
     },
+    },
+  ],
 
     tags: [String],
 
     image: String,
 
     author: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+      _id:{type: mongoose.Schema.Types.ObjectId,
+      ref: "User",},
+      authorname:{
+        type: String,
+       
+        required: true,
+      }
     },
 
     status: {
@@ -49,14 +68,21 @@ const newsSchema = new mongoose.Schema(
       default: 0,
     },
 
-    likes: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-      },
-    ],
-
+    // likes: [
+    //   {
+    //     type: mongoose.Schema.Types.ObjectId,
+    //     ref: "User",
+    //   },
+    // ],
+     likecount:{
+      type: Number,
+      default: 0,
+     },
     commentsCount: {
+      type: Number,
+      default: 0,
+    },
+    shares:{
       type: Number,
       default: 0,
     },
@@ -65,6 +91,9 @@ const newsSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+
+newsSchema.index({ status: 1, createdAt: -1 });
 
 const News =
   mongoose.models.News || mongoose.model("News", newsSchema);
