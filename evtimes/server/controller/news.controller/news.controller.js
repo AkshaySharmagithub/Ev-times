@@ -43,11 +43,17 @@ const generateUniqueSlug = async (title) => {
 
 const slug = await generateUniqueSlug(title);
 
-  return await createNews({
+  const createPayload = {
     ...data,
     slug,
     author: userId,
-  });
+  };
+
+  if (createPayload.status === "published" && !createPayload.publishedAt) {
+    createPayload.publishedAt = new Date();
+  }
+
+  return await createNews(createPayload);
 };
 
 export const changeNewsStatusHandler = async (newsId, status, user) => {
@@ -86,6 +92,54 @@ export const getSingleNewsHandler = async (slug) => {
 
   return news;
 };
+// UPDATE NEWS HANDLER
+// export const updateNewsHandler = async (newsId, data, user) => {
+//   const existingNews = await News.findById(newsId);// noot finding using slug finding using id
+
+//   if (!existingNews) {
+//     throw new Error("News not found");
+//   }
+//  console.log("User role in updateNewsHandler:", user.role); // debug
+
+// if (user.role === "user") {// user cant update news only admin and super admin can update news also neecd tp be merged later
+//     throw new Error("Not authorized to update news");
+//   }
+
+//   const isOwner = existingNews.author?.toString() === user.userId;
+//   const canModerate = ["admin", "super_admin", "staff"].includes(user.role);
+
+//   //  AUTH CHECK
+//   // if (
+//   //   existingNews.author.toString() !== user.userId ||  // consider whether only author can update the news or admin can also update the news if author is not updating the news then only admin can update the news and super admin can update any news
+//   //   user.role === "user" 
+//   // ) {
+//   //   throw new Error("Not authorized to update this news");
+//   // }
+
+//   //  If title changes → update slug
+//   if (data.title) {
+//     data.slug = slugify(data.title, { lower: true });
+//   }
+
+//   //  If publishing → set publishedAt
+//   if (data.status === "published" && !existingNews.publishedAt) {
+//     data.publishedAt = new Date();
+
+//   }
+
+//   console.log("Data in updateNewsHandler:", data); // debug
+
+//   //if news imageurl update then update the news with new imageurl
+//   // if (data.imageUrl) {
+//   //   console.log("Updating news with new imageUrl:", data.imageUrl); // debug
+//   //   existingNews.imageUrl = data.imageUrl;
+//   //   await existingNews.save();
+//   // }
+
+//   return await updateNews(existingNews._id, data);
+// };
+
+
 // UPDATE NEWS HANDLER
 export const updateNewsHandler = async (newsId, data, user) => {
   const existingNews = await News.findById(newsId);// noot finding using slug finding using id
@@ -129,6 +183,12 @@ if (user.role === "user") {// user cant update news only admin and super admin c
 
   return await updateNews(existingNews._id, data);
 };
+
+
+
+
+
+
 
 export const deleteNewsHandler = async (newsId, user) => {
   const existingNews = await News.findById(newsId);

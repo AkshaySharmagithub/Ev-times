@@ -18,12 +18,13 @@ import { validateEmail, validatePassword } from "@/server/utils/validator";
 
 export const registerUser = async (data) => {
   const { name, email, password } = data;
+  const normalizedEmail = email?.trim().toLowerCase();
 
-  if (!name || !email || !password) {
+  if (!name || !normalizedEmail || !password) {
     throw new Error("All fields are required");
   }
 
-  if (!validateEmail(email)) {
+  if (!validateEmail(normalizedEmail)) {
     throw new Error("Invalid email");
   }
 
@@ -31,7 +32,7 @@ export const registerUser = async (data) => {
     throw new Error("Weak password");
   }
 
-  const existingUser = await findUserByEmail(email);
+  const existingUser = await findUserByEmail(normalizedEmail);
   if (existingUser) {
     throw new Error("User already exists");
   }
@@ -39,8 +40,8 @@ export const registerUser = async (data) => {
   const hashedPassword = await hashPassword(password);
 
   const user = await createUser({
-    name,
-    email,
+    name: name.trim(),
+    email: normalizedEmail,
     password: hashedPassword,
   });
 
@@ -82,12 +83,13 @@ export const fetchAllUsers = async () => {
 
 export const loginUser = async (data) => {
   const { email, password } = data;
+  const normalizedEmail = email?.trim().toLowerCase();
 
-  if (!email || !password) {
+  if (!normalizedEmail || !password) {
     throw new Error("All fields are required");
   }
 
-  const user = await findUserWithPassword(email);
+  const user = await findUserWithPassword(normalizedEmail);
 
   if (!user) {
     throw new Error("Invalid credentials");
@@ -107,8 +109,6 @@ export const loginUser = async (data) => {
 
   const token = generateToken(user._id.toString(), user.role);
 
-  const { password: _, ...safeUser } = user;
-
 // return {
 //   message: "Login successful",
 //   token,
@@ -118,7 +118,14 @@ export const loginUser = async (data) => {
   return {
     message: "Login successful",
     token,
-    //user
+    user: {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      status: user.status,
+      isVerified: user.isVerified,
+    },
   };
 };
 
@@ -169,3 +176,60 @@ export const findUserByIdHandler = async (userId) => {
   }
   return user;
 }
+
+export const updateUserProfile = async (userId, data, actorRole) => {
+  if (!userId) {
+    throw new Error("User ID is required");
+  }
+
+  const name = data?.name?.trim();
+  const email = data?.email?.trim().toLowerCase();
+
+  if (!name || !email) {
+    throw new Error("Name and email are required");
+  }
+
+  if (!validateEmail(email)) {
+    throw new Error("Invalid email");
+  }
+
+  const existingUser = await findUserByEmail(email);
+
+  if (existingUser && existingUser._id.toString() !== userId) {
+    throw new Error("Email already exists");
+  }
+
+  const updateData = {
+    name,
+    email,
+    phone: data?.phone?.trim() || "",
+    location: data?.location?.trim() || "",
+    department: data?.department?.trim() || "",
+    bio: data?.bio?.trim() || "",
+  };
+
+  if (actorRole === "super_admin") {
+    const allowedRoles = ["user", "staff", "super_admin"];
+    const allowedStatuses = ["active", "blocked"];
+    const nextRole = data?.role?.trim();
+    const nextStatus = data?.status?.trim().toLowerCase();
+
+    if (nextRole) {
+      if (!allowedRoles.includes(nextRole)) {
+        throw new Error("Invalid role");
+      }
+      updateData.role = nextRole;
+    }
+
+    if (nextStatus) {
+      if (!allowedStatuses.includes(nextStatus)) {
+        throw new Error("Invalid status");
+      }
+      updateData.status = nextStatus;
+    }
+  }
+
+  return await updateById(userId, {
+    ...updateData,
+  });
+};

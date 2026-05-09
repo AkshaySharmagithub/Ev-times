@@ -52,7 +52,7 @@ export const getAllNews = async (filter = {}) => {
 // GET BY SLUG
 export const getNewsBySlug = async (slug) => {
   return await News.findOne({ slug })
-    .populate("author", "username email");
+    .populate("author", "name email profileImage");
 };
 
 // UPDATE
@@ -98,7 +98,7 @@ export const toggleLike = async (newsId, userId) => {
 };
 
 
-export const changeNewsStatus = async (newsId, status, user) => {
+export const changeNewsStatus = async (newsId, status) => {
   const existingNews = await News.findById(newsId);
 
   if (!existingNews) {
