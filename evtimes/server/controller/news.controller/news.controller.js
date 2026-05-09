@@ -73,8 +73,12 @@ export const changeNewsStatusHandler = async (newsId, status, user) => {
 
 };
 
-export const getAllNewsHandler = async () => {
+export const getPublishedNewsHandler = async () => {
   return await getAllNewswithFilters({ status: "published" });
+};
+
+export const getAllNewsHandler = async () => {
+  return await getAllNews();
 };
 
 export const getAllPostsHandler = async () => {

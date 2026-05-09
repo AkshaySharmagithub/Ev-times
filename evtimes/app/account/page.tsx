@@ -38,14 +38,6 @@ const roleOptions = [
   { value: "super_admin", label: "Super Admin" },
 ];
 
-function formatRole(role: string) {
-  return (role || "user")
-    .split("_")
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
-
 function formatStatus(status?: string) {
   const value = (status || "active").trim().toLowerCase();
   return value.charAt(0).toUpperCase() + value.slice(1);
@@ -239,10 +231,9 @@ export default function AccountPage() {
   }
 
   const statusLabel = formatStatus(status);
-  const roleLabel = formatRole(role);
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#f8fdf9_0%,#eef7f0_100%)] py-6">
+    <section className="dashboard-page">
       <div className="flex w-full flex-col gap-6">
         <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-[24px] border border-[#dcebdd] bg-white/90 px-5 py-4 shadow-[0_18px_40px_rgba(20,83,45,0.08)] backdrop-blur sm:px-6">
           <div>
@@ -393,6 +384,6 @@ export default function AccountPage() {
           </section>
         </section>
       </div>
-    </main>
+    </section>
   );
 }

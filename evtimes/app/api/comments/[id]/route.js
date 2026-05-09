@@ -10,7 +10,7 @@ export async function PUT(req, { params }) {
   await connectDB();
 
   try {
-    const { id } =await  params;
+    const { id } = await params;
     const { userId, content } = await req.json();
 
     const updated = await editComment(id, userId, content);
@@ -30,9 +30,9 @@ export async function DELETE(req, { params }) {
 
   try {
     const { id } = await params;
-    const { userId } = await req.json();
+    const { userId, role, newsId } = await req.json();
 
-    await removeComment(id, userId);
+    await removeComment(id, { userId, role }, newsId); 
 
     return NextResponse.json(
       { message: "Deleted successfully" },
@@ -45,4 +45,3 @@ export async function DELETE(req, { params }) {
     );
   }
 }
-

@@ -11,7 +11,6 @@ export type HomepageArticle = {
   icon?: string;
   large?: boolean;
 };
-
 export const coverStoryArticle: HomepageArticle = {
   slug: "fame-iii-subsidy-scheme-could-reshape-ev-market",
   tag: "Policy - Analysis",

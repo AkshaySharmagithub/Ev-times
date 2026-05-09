@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 
 export const GET = compose(
   [authMiddleware, adminMiddleware],
-  async (req) => {
+  async () => {
     try {
         const result = await getAllNewsHandler();
         return NextResponse.json(result, { status: 200 });

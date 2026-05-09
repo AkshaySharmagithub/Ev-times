@@ -20,15 +20,15 @@ export default function DashboardLayout({
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  const [hasToken] = useState(() =>
-    typeof window === "undefined"
-      ? false
-      : Boolean(window.localStorage.getItem("token"))
-  );
+  const [hasToken, setHasToken] = useState<boolean | null>(null);
 
   /* ---------------- AUTH CHECK ---------------- */
   useEffect(() => {
-    if (!hasToken) {
+    setHasToken(Boolean(window.localStorage.getItem("token")));
+  }, []);
+
+  useEffect(() => {
+    if (hasToken === false) {
       router.replace("/login");
     }
   }, [hasToken, router]);
@@ -100,12 +100,6 @@ export default function DashboardLayout({
       <div className="dashboard-main">
         <Header
           showSidebarToggle={isMobileViewport}
-          isSidebarOpen={
-            isMobileViewport
-              ? isMobileSidebarOpen
-              : !isSidebarCollapsed
-          }
-          isSidebarCollapsed={isSidebarCollapsed}
           onToggleSidebar={handleToggleSidebar}
         />
 

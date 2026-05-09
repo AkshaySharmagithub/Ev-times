@@ -9,7 +9,6 @@ const leadStory = {
   readTime: "8 min read",
   publishedAt: "April 25, 2026",
 };
-
 const spotlightStories = [
   {
     title: "Best electric cars for urban commuters in 2026",

@@ -7,7 +7,7 @@ type CommentItem = {
   body: string;
   postId: string;
   user: {
-    username: string;
+    name: string;
   };
 };
 
@@ -23,9 +23,9 @@ function getWordCount(text?: string) {
   return text.split(/\s+/).filter(Boolean).length;
 }
 
-function getInitials(username?: string) {
-  if (!username) return "NA";
-  return username.slice(0, 2).toUpperCase();
+function getInitials(name?: string) {
+  if (!name) return "NA";
+  return name.slice(0, 2).toUpperCase();
 }
 
 export default function CommentsView() {
@@ -47,7 +47,7 @@ export default function CommentsView() {
         body: item.content || "No content",
         postId: item.news || "NA",
         user: {
-          username: item.user || "User",
+          name: typeof item.user === "object" ? item.user?.name : (item.user || "User"),
         },
       }));
 
@@ -138,10 +138,10 @@ export default function CommentsView() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-xs font-semibold text-green-600">
-                          {getInitials(comment.user.username)}
+                          {getInitials(comment.user.name)}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-gray-800">{comment.user.username}</p>
+                          <p className="text-sm font-semibold text-gray-800">{comment.user.name}</p>
                           <p className="text-xs text-gray-400">Post #{comment.postId}</p>
                         </div>
                       </div>
@@ -225,9 +225,9 @@ export default function CommentsView() {
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
                             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-green-100 text-xs font-semibold text-green-600">
-                              {getInitials(comment.user.username)}
+                              {getInitials(comment.user.name)}
                             </div>
-                            <span className="font-medium text-gray-700">{comment.user.username}</span>
+                            <span className="font-medium text-gray-700">{comment.user.name}</span>
                           </div>
                         </td>
 
