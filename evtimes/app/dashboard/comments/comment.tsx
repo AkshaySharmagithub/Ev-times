@@ -15,7 +15,7 @@ type RawCommentItem = {
   _id?: string;
   content?: string;
   news?: string;
-  user?: string;
+  user?: string | { name?: string; email?: string };
 };
 
 function getWordCount(text?: string) {

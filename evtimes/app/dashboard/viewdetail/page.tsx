@@ -53,11 +53,12 @@ export default function ViewNews() {
       setLoading(false);
       return;
     }
+    const resolvedSlug = slug;
 
     async function loadNewsDetail() {
       try {
         const response = await fetch(
-          `/api/news/getSingleNews/${encodeURIComponent(slug)}`,
+          `/api/news/getSingleNews/${encodeURIComponent(resolvedSlug)}`,
           { cache: "no-store" }
         );
 

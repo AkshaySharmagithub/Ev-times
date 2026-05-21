@@ -22,7 +22,12 @@ export const createCategoryController = async (body) => {
   // normalize: "web development" and "Web Development" should not both exist
   const normalizedName = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
 
-  const category = await createCategoryRepo({ name: normalizedName, description });
+  const icon = typeof body?.icon === "string" ? body.icon.trim() : "";
+  const category = await createCategoryRepo({
+    name: normalizedName,
+    description,
+    ...(icon ? { icon } : {}),
+  });
   return category;
 };
 

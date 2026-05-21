@@ -1,5 +1,4 @@
-import mongoose from "mongoose";
-import Banner from "@/server/model/BannerModel/banner.model.js";
+import Banner from "@/server/model/BannerModel/banner.model";
 
 
 // CREATE

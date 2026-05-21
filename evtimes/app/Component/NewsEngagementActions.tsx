@@ -23,9 +23,33 @@ type FavouriteItem = {
 
 type Props = {
   article: NewsSnapshot;
+  inline?: boolean;
 };
 
-export default function NewsEngagementActions({ article }: Props) {
+function getStoredUserId() {
+  try {
+    const raw = window.localStorage.getItem("user");
+    if (!raw) return "";
+    const user = JSON.parse(raw) as { id?: string; userId?: string };
+    return user?.userId || user?.id || "";
+  } catch {
+    return "";
+  }
+}
+
+function saveLocalList(key: string, article: NewsSnapshot, add: boolean) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    const list = raw ? (JSON.parse(raw) as NewsSnapshot[]) : [];
+    const filtered = list.filter((item) => item._id !== article._id);
+    const next = add ? [article, ...filtered] : filtered;
+    window.localStorage.setItem(key, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export default function NewsEngagementActions({ article, inline = false }: Props) {
   const router = useRouter();
   const [userId, setUserId] = useState("");
   const [liked, setLiked] = useState(false);
@@ -43,13 +67,23 @@ export default function NewsEngagementActions({ article }: Props) {
           credentials: "include",
         });
         const authData = await authResponse.json();
-        const resolvedUserId = authData?.user?.userId || authData?.user?.id || "";
+        const resolvedUserId =
+          authData?.user?.userId || authData?.user?.id || getStoredUserId();
 
         if (ignore) return;
 
         setUserId(resolvedUserId);
 
-        if (!resolvedUserId || !article._id) return;
+        if (!resolvedUserId || !article._id) {
+          if (!ignore) {
+            setLiked(false);
+            setFavourited(false);
+          }
+          return;
+        }
+
+        const likeKey = `evtimes-liked-news-${resolvedUserId}`;
+        const favKey = `evtimes-favourite-news-${resolvedUserId}`;
 
         const [likeResponse, favouriteResponse] = await Promise.all([
           fetch(`/api/engagement/like?newsId=${encodeURIComponent(article._id)}`, {
@@ -58,22 +92,34 @@ export default function NewsEngagementActions({ article }: Props) {
           }),
           fetch(`/api/favourite/get/${resolvedUserId}`, {
             cache: "no-store",
+            credentials: "include",
           }),
         ]);
 
-        const likeData = likeResponse.ok ? await likeResponse.json() : null;
-        const favouriteData = favouriteResponse.ok ? await favouriteResponse.json() : [];
-        const favourites = Array.isArray(favouriteData) ? favouriteData : [];
+        let nextLiked = false;
+        if (likeResponse.ok) {
+          const likeData = await likeResponse.json();
+          nextLiked = Boolean(likeData?.liked);
+        }
+
+        let nextFavourited = false;
+        if (favouriteResponse.ok) {
+          const favouriteData = await favouriteResponse.json();
+          const favourites = Array.isArray(favouriteData) ? favouriteData : [];
+          nextFavourited = favourites.some(
+            (item: FavouriteItem) => item.newsId?._id === article._id
+          );
+        }
 
         if (!ignore) {
-          setLiked(Boolean(likeData?.liked));
-          setFavourited(
-            favourites.some((item: FavouriteItem) => item.newsId?._id === article._id)
-          );
+          setLiked(nextLiked);
+          setFavourited(nextFavourited);
+          saveLocalList(likeKey, article, nextLiked);
+          saveLocalList(favKey, article, nextFavourited);
         }
       } catch {
         if (!ignore) {
-          setUserId("");
+          setUserId(getStoredUserId());
           setLiked(false);
           setFavourited(false);
         }
@@ -85,7 +131,7 @@ export default function NewsEngagementActions({ article }: Props) {
     return () => {
       ignore = true;
     };
-  }, [article._id]);
+  }, [article._id, article.slug, article.title]);
 
   const ensureUser = () => {
     if (userId) return true;
@@ -94,23 +140,38 @@ export default function NewsEngagementActions({ article }: Props) {
   };
 
   const handleLike = async () => {
+    if (!article._id) return;
     if (!ensureUser()) return;
     if (actionLockRef.current) return;
 
     actionLockRef.current = true;
     setBusyAction("like");
+    const likeKey = `evtimes-liked-news-${userId}`;
+
     try {
-      const response = await fetch("/api/engagement/like", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ newsId: article._id }),
-      });
+      const response = await fetch(
+        liked ? "/api/engagement/deleteLike" : "/api/engagement/like",
+        {
+          method: liked ? "DELETE" : "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ newsId: article._id }),
+        }
+      );
       const data = await response.json();
 
-      if (!response.ok) throw new Error(data?.error || "Like failed");
+      if (!response.ok) {
+        if (data?.message === "Already liked") {
+          setLiked(true);
+          saveLocalList(likeKey, article, true);
+          return;
+        }
+        throw new Error(data?.error || "Like failed");
+      }
 
-      setLiked(Boolean(data?.data?.liked));
+      const nextLiked = Boolean(data?.data?.liked);
+      setLiked(nextLiked);
+      saveLocalList(likeKey, article, nextLiked);
     } catch {
       router.push("/login");
     } finally {
@@ -120,29 +181,33 @@ export default function NewsEngagementActions({ article }: Props) {
   };
 
   const handleFavourite = async () => {
+    if (!article._id) return;
     if (!ensureUser()) return;
     if (actionLockRef.current) return;
 
     actionLockRef.current = true;
     setBusyAction("favourite");
+    const favKey = `evtimes-favourite-news-${userId}`;
+    const nextFavourited = !favourited;
+
     try {
-      try {
-        const response = await fetch(
-          favourited ? "/api/favourite/delete" : "/api/favourite/create",
-          {
-            method: favourited ? "DELETE" : "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId, newsId: article._id }),
-          }
-        );
-        const data = await response.json();
+      const response = await fetch(
+        favourited ? "/api/favourite/delete" : "/api/favourite/create",
+        {
+          method: favourited ? "DELETE" : "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ userId, newsId: article._id }),
+        }
+      );
+      const data = await response.json();
 
-        if (!response.ok) throw new Error(data?.error || "Favourite failed");
+      if (!response.ok) throw new Error(data?.error || "Favourite failed");
 
-        setFavourited((current) => !current);
-      } catch {
-        setFavourited((current) => current);
-      }
+      setFavourited(nextFavourited);
+      saveLocalList(favKey, article, nextFavourited);
+    } catch {
+      router.push("/login");
     } finally {
       setBusyAction(null);
       actionLockRef.current = false;
@@ -150,7 +215,7 @@ export default function NewsEngagementActions({ article }: Props) {
   };
 
   return (
-    <div className="mt-6 flex flex-wrap gap-3">
+    <div className={`flex flex-wrap gap-3 ${inline ? "" : "mt-6"}`}>
       <button
         type="button"
         onClick={handleLike}
@@ -176,7 +241,7 @@ export default function NewsEngagementActions({ article }: Props) {
         }`}
       >
         <Bookmark size={17} fill={favourited ? "currentColor" : "none"} />
-        {favourited ? "Saved" : "Favourite"}
+        {favourited ? "Saved" : "Save"}
       </button>
     </div>
   );

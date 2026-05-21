@@ -1,7 +1,26 @@
 import { NextResponse } from "next/server";
-import { likeNews } from "@/server/controller/user.controller/user.controller";
+import {
+  fetchLikeStatus,
+  likeNews,
+} from "@/server/controller/user.controller/user.controller";
 import { authMiddleware } from "@/server/middleware/auth.middleware";
 import { compose } from "@/server/middleware/compose";
+
+export const GET = compose([authMiddleware], async (req, context) => {
+  try {
+    const { searchParams } = new URL(req.url);
+    const newsId = searchParams.get("newsId");
+
+    if (!newsId) {
+      return NextResponse.json({ error: "newsId is required" }, { status: 400 });
+    }
+
+    const result = await fetchLikeStatus(context.user.userId, newsId);
+    return NextResponse.json({ liked: Boolean(result?.liked) });
+  } catch (err) {
+    return NextResponse.json({ error: err.message }, { status: 400 });
+  }
+});
 
 // export async function POST(req) {
 //   try {

@@ -13,6 +13,7 @@
   --gry2: #e8ede3;
   --brd: #c8d9b8;
   --brd-dark: #a0be80;
+  --brd-dark-green: #27500a;
   --txt: #1a2e10;
   --txt2: #4a6235;
   --txt3: #7a9a6a;
@@ -27,7 +28,7 @@ html {
 body {
   background: var(--wh);
   color: var(--txt);
-  /* font-family: "DM Sans", Arial, sans-serif; */
+  font-family: "DM Sans", Arial, sans-serif;
   max-width: 100%;
   overflow-x: hidden;
 }

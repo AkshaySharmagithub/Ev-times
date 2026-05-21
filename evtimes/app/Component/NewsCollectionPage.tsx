@@ -4,6 +4,7 @@ import { Bookmark, Heart, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import Footer from "./Footer";
+import Navbar from "./Navbar";
 
 type NewsItem = {
   _id?: string;
@@ -101,21 +102,40 @@ export default function NewsCollectionPage({ mode }: Props) {
         setItems(localItems);
       }
 
-      if (mode === "favourites") {
-        try {
+      try {
+        if (mode === "favourites") {
           const response = await fetch(`/api/favourite/get/${userId}`, {
             cache: "no-store",
+            credentials: "include",
           });
-          const data = await response.json();
-          const apiItems = Array.isArray(data) ? data.map(normalizeItem).filter(Boolean) : [];
-
-          if (!ignore && apiItems.length > 0) {
-            setItems(apiItems);
-            window.localStorage.setItem(localKey, JSON.stringify(apiItems));
+          if (response.ok) {
+            const data = await response.json();
+            const apiItems = Array.isArray(data)
+              ? data.map(normalizeItem).filter(Boolean)
+              : [];
+            if (!ignore) {
+              setItems(apiItems);
+              window.localStorage.setItem(localKey, JSON.stringify(apiItems));
+            }
           }
-        } catch {
-          // Local favourites are still shown if the existing API is unavailable.
+        } else {
+          const response = await fetch("/api/engagement/likes", {
+            cache: "no-store",
+            credentials: "include",
+          });
+          if (response.ok) {
+            const data = await response.json();
+            const apiItems = Array.isArray(data)
+              ? data.map(normalizeItem).filter(Boolean)
+              : [];
+            if (!ignore) {
+              setItems(apiItems);
+              window.localStorage.setItem(localKey, JSON.stringify(apiItems));
+            }
+          }
         }
+      } catch {
+        // Local list remains visible if API is unavailable.
       }
 
       if (!ignore) setLoading(false);
@@ -141,17 +161,18 @@ export default function NewsCollectionPage({ mode }: Props) {
 
   return (
     <>
-      <main className="min-h-screen bg-[#f7f8f3] text-[#111111]">
-        <header className="sticky top-0 z-40 border-b border-[#e5eadf] bg-white/95 backdrop-blur">
-          <div className="flex h-[68px] items-center justify-between px-5 sm:px-8 md:px-12">
-            <Link href="/" className="font-['Bebas_Neue'] text-[32px] tracking-[0.08em]">
-              EV<span className="text-[#5a9e2f]">TIMES</span>
-            </Link>
-            <nav className="flex items-center gap-2">
+      <main className="min-h-screen bg-[var(--wh)] text-[var(--txt)]">
+        <Navbar />
+
+        <section className="border-b border-[var(--brd)] bg-white px-5 py-10 sm:px-8 md:px-12">
+          <div className="mx-auto max-w-6xl">
+            <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/likes"
                 className={`rounded-full px-4 py-2 text-sm font-semibold ${
-                  mode === "likes" ? "bg-[#111111] text-white" : "text-[#4a7030] hover:bg-[#edf8e3]"
+                  mode === "likes"
+                    ? "bg-[var(--grn)] text-white"
+                    : "border border-[var(--brd)] text-[var(--grn)] hover:bg-[var(--grn-xlight)]"
                 }`}
               >
                 Likes
@@ -159,18 +180,15 @@ export default function NewsCollectionPage({ mode }: Props) {
               <Link
                 href="/favourite"
                 className={`rounded-full px-4 py-2 text-sm font-semibold ${
-                  mode === "favourites" ? "bg-[#111111] text-white" : "text-[#4a7030] hover:bg-[#edf8e3]"
+                  mode === "favourites"
+                    ? "bg-[var(--grn)] text-white"
+                    : "border border-[var(--brd)] text-[var(--grn)] hover:bg-[var(--grn-xlight)]"
                 }`}
               >
                 Favourites
               </Link>
-            </nav>
-          </div>
-        </header>
-
-        <section className="border-b border-[#e5eadf] bg-white px-5 py-10 sm:px-8 md:px-12">
-          <div className="mx-auto max-w-6xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#edf8e3] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#4a7030]">
+            </div>
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#edf8e3] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#4a7030]">
               <Icon size={15} fill="currentColor" />
               My Desk
             </div>
