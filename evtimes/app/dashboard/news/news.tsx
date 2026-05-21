@@ -4,32 +4,84 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getNews } from "@/app/data/new";
 
+type CategoryItem =
+  | string
+  | {
+      _id?: string;
+      name?: string;
+      slug?: string;
+    };
+
+type AuthorItem =
+  | string
+  | {
+      _id?: string;
+      email?: string;
+      name?: string;
+      authorname?: string;
+    };
+
 type NewsItem = {
   _id?: string;
   title?: string;
   description?: string;
   content?: string;
   slug?: string;
-  category?: string;
+  category?: CategoryItem | CategoryItem[];
   tags?: string[];
   image?: string;
-  author?: string | { _id?: string; email?: string };
+  author?: AuthorItem;
   createdAt?: string;
 };
 
 function formatDate(date?: string) {
   if (!date) return "-";
-  return new Date(date).toLocaleDateString("en-GB");
+
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return "-";
+
+  return d.toLocaleDateString("en-GB");
+}
+
+function getCategoryName(category: NewsItem["category"]) {
+  if (!category) return "";
+
+  if (Array.isArray(category)) {
+    return category
+      .map((cat) => {
+        if (typeof cat === "string") return cat;
+        return cat.name || cat.slug || "";
+      })
+      .filter(Boolean)
+      .join(", ");
+  }
+
+  if (typeof category === "object") {
+    return category.name || category.slug || "";
+  }
+
+  return category;
+}
+
+function getAuthorName(author: NewsItem["author"]) {
+  if (!author) return "";
+
+  if (typeof author === "string") return author;
+
+  return author.authorname || author.name || author.email || "";
 }
 
 function getAuthorEmail(author: NewsItem["author"]) {
   if (!author) return null;
-  if (typeof author === "string") return author;
+
+  if (typeof author === "string") return null;
+
   return author.email || null;
 }
 
 function getAuthorId(author: NewsItem["author"]) {
   if (!author || typeof author === "string") return null;
+
   return author._id || null;
 }
 
@@ -74,7 +126,11 @@ export default function News() {
   };
 
   const uniqueAuthors = new Set(
-    news.map((item) => (typeof item.author === "string" ? item.author : item.author?._id))
+    news.map((item) => {
+      if (!item.author) return "";
+      if (typeof item.author === "string") return item.author;
+      return item.author._id || item.author.email || item.author.name || "";
+    })
   ).size;
 
   const datedStories = news.filter((item) => item.createdAt).length;
@@ -87,33 +143,51 @@ export default function News() {
           { label: "Authors", value: uniqueAuthors },
           { label: "Dated stories", value: datedStories },
         ].map((card) => (
-          <div key={card.label} className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-            <p className="mb-1 text-xs uppercase text-gray-400">{card.label}</p>
-            <h2 className="text-2xl font-semibold text-gray-800">{card.value}</h2>
+          <div
+            key={card.label}
+            className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"
+          >
+            <p className="mb-1 text-xs uppercase text-gray-400">
+              {card.label}
+            </p>
+            <h2 className="text-2xl font-semibold text-gray-800">
+              {card.value}
+            </h2>
           </div>
         ))}
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
         <div className="border-b border-gray-100 px-4 py-4 sm:px-6">
-          <h2 className="text-base font-semibold text-gray-800">All stories</h2>
+          <h2 className="text-base font-semibold text-gray-800">
+            All stories
+          </h2>
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-sm text-gray-400">Loading...</div>
+          <div className="p-8 text-center text-sm text-gray-400">
+            Loading...
+          </div>
         ) : error ? (
           <div className="p-8 text-center text-sm text-red-400">{error}</div>
         ) : news.length === 0 ? (
-          <div className="p-8 text-center text-sm text-gray-400">No stories found</div>
+          <div className="p-8 text-center text-sm text-gray-400">
+            No stories found
+          </div>
         ) : (
           <>
             <div className="space-y-3 p-3 md:hidden">
               {news.map((item, index) => {
+                const categoryName = getCategoryName(item.category);
+                const authorName = getAuthorName(item.author);
                 const email = getAuthorEmail(item.author);
                 const authorId = getAuthorId(item.author);
 
                 return (
-                  <article key={item._id || index} className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4">
+                  <article
+                    key={item._id || index}
+                    className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4"
+                  >
                     <div className="mb-4 overflow-hidden rounded-2xl border border-gray-100 bg-white">
                       {item.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -131,9 +205,14 @@ export default function News() {
 
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="text-sm font-semibold text-gray-800">{item.title || "No title"}</h3>
-                        {item.category ? (
-                          <span className="mt-1 inline-block text-xs text-green-500">{item.category}</span>
+                        <h3 className="text-sm font-semibold text-gray-800">
+                          {item.title || "No title"}
+                        </h3>
+
+                        {categoryName ? (
+                          <span className="mt-1 inline-block text-xs text-green-500">
+                            {categoryName}
+                          </span>
                         ) : null}
                       </div>
 
@@ -147,28 +226,54 @@ export default function News() {
                     </p>
 
                     <div className="mt-4 rounded-xl bg-white p-3">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Author</p>
-                      {email ? (
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                        Author
+                      </p>
+
+                      {authorName || email || authorId ? (
                         <div className="mt-1">
-                          <p className="break-all text-sm font-medium text-gray-700">{email}</p>
-                          {authorId ? <p className="mt-1 break-all text-xs text-gray-400">{authorId}</p> : null}
+                          {authorName ? (
+                            <p className="break-all text-sm font-medium text-gray-700">
+                              {authorName}
+                            </p>
+                          ) : null}
+
+                          {email ? (
+                            <p className="break-all text-xs text-gray-500">
+                              {email}
+                            </p>
+                          ) : null}
+
+                          {authorId ? (
+                            <p className="mt-1 break-all text-xs text-gray-400">
+                              {authorId}
+                            </p>
+                          ) : null}
                         </div>
                       ) : (
-                        <span className="mt-1 inline-block text-xs text-gray-400">No author</span>
+                        <span className="mt-1 inline-block text-xs text-gray-400">
+                          No author
+                        </span>
                       )}
                     </div>
 
                     <div className="mt-4 flex gap-2">
                       <Link
-                        href={item.slug ? `/dashboard/viewdetail?slug=${encodeURIComponent(item.slug)}` : "#"}
+                        href={
+                          item.slug
+                            ? `/dashboard/viewdetail?slug=${encodeURIComponent(
+                                item.slug
+                              )}`
+                            : "#"
+                        }
                         className={`w-full rounded-md px-3 py-2 text-center text-xs text-white ${
-                          item.slug ? "bg-blue-600" : "cursor-not-allowed bg-blue-300"
+                          item.slug
+                            ? "bg-blue-600"
+                            : "cursor-not-allowed bg-blue-300"
                         }`}
                         aria-disabled={!item.slug}
                         onClick={(event) => {
-                          if (!item.slug) {
-                            event.preventDefault();
-                          }
+                          if (!item.slug) event.preventDefault();
                         }}
                       >
                         View
@@ -201,6 +306,8 @@ export default function News() {
 
                 <tbody className="divide-y divide-gray-50">
                   {news.map((item, index) => {
+                    const categoryName = getCategoryName(item.category);
+                    const authorName = getAuthorName(item.author);
                     const email = getAuthorEmail(item.author);
                     const authorId = getAuthorId(item.author);
 
@@ -216,15 +323,22 @@ export default function News() {
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              <span className="text-[11px] text-gray-400">No image</span>
+                              <span className="text-[11px] text-gray-400">
+                                No image
+                              </span>
                             )}
                           </div>
                         </td>
 
                         <td className="px-6 py-4">
-                          <span className="font-medium text-gray-800">{item.title || "No title"}</span>
-                          {item.category ? (
-                            <span className="block text-xs text-green-500">{item.category}</span>
+                          <span className="font-medium text-gray-800">
+                            {item.title || "No title"}
+                          </span>
+
+                          {categoryName ? (
+                            <span className="block text-xs text-green-500">
+                              {categoryName}
+                            </span>
                           ) : null}
                         </td>
 
@@ -233,32 +347,57 @@ export default function News() {
                         </td>
 
                         <td className="px-6 py-4">
-                          {email ? (
+                          {authorName || email || authorId ? (
                             <div>
-                              <p className="font-medium text-gray-700">{email}</p>
-                              {authorId ? <p className="text-xs text-gray-400">{authorId}</p> : null}
+                              {authorName ? (
+                                <p className="font-medium text-gray-700">
+                                  {authorName}
+                                </p>
+                              ) : null}
+
+                              {email ? (
+                                <p className="text-xs text-gray-500">
+                                  {email}
+                                </p>
+                              ) : null}
+
+                              {authorId ? (
+                                <p className="text-xs text-gray-400">
+                                  {authorId}
+                                </p>
+                              ) : null}
                             </div>
                           ) : (
-                            <span className="text-xs text-gray-400">No author</span>
+                            <span className="text-xs text-gray-400">
+                              No author
+                            </span>
                           )}
                         </td>
 
                         <td className="px-6 py-4">
-                          <span className="text-gray-500">{formatDate(item.createdAt)}</span>
+                          <span className="text-gray-500">
+                            {formatDate(item.createdAt)}
+                          </span>
                         </td>
 
                         <td className="px-6 py-4">
                           <div className="flex gap-2">
                             <Link
-                              href={item.slug ? `/dashboard/viewdetail?slug=${encodeURIComponent(item.slug)}` : "#"}
+                              href={
+                                item.slug
+                                  ? `/dashboard/viewdetail?slug=${encodeURIComponent(
+                                      item.slug
+                                    )}`
+                                  : "#"
+                              }
                               className={`rounded-md px-3 py-2 text-xs text-white ${
-                                item.slug ? "bg-blue-600" : "cursor-not-allowed bg-blue-300"
+                                item.slug
+                                  ? "bg-blue-600"
+                                  : "cursor-not-allowed bg-blue-300"
                               }`}
                               aria-disabled={!item.slug}
                               onClick={(event) => {
-                                if (!item.slug) {
-                                  event.preventDefault();
-                                }
+                                if (!item.slug) event.preventDefault();
                               }}
                             >
                               View

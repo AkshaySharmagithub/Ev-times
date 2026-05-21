@@ -153,7 +153,7 @@ export default async function NewsArticlePage({
                     publishedAt,
                     createdAt: article.createdAt,
                   }}
-                  inline
+                  // inline
                 />
               </div>
             </div>

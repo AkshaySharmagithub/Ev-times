@@ -15,7 +15,9 @@ type RawCommentItem = {
   _id?: string;
   content?: string;
   news?: string;
-  user?: string | { name?: string; email?: string };
+  user?: string | {
+    name?: string;
+  };
 };
 
 function getWordCount(text?: string) {
@@ -43,7 +45,7 @@ export default function CommentsView() {
       if (!res.ok) throw new Error("Failed");
 
       const mapped = data.map((item: RawCommentItem) => ({
-        id: item._id,
+        id: item._id || "",
         body: item.content || "No content",
         postId: item.news || "NA",
         user: {

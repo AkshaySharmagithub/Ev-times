@@ -1,28 +1,29 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/server/config/db";
+import User from "@/server/model/UserModel/user.model";
 
-import { compose } from "@/server/middleware/compose";
-import { authMiddleware } from "@/server/middleware/auth.middleware";
-import { adminMiddleware } from "@/server/middleware/admin.middleware";
+export async function GET() {
+  try {
+    await connectDB();
 
-import { fetchAllUsers } from "@/server/controller/auth.controller/auth.controller";
+    const users = await User.find({})
+      .select("_id name email role status createdAt")
+      .sort({ createdAt: -1 })
+      .lean();
 
-export const GET = compose(
-  [authMiddleware, adminMiddleware],
-  async (req, context) => {
-    console.log("role:", context.user);
-    
-    try {
-      await connectDB();
+    console.log("USERS FROM DB 👉", users);
 
-      const result = await fetchAllUsers();
+    return NextResponse.json({
+      message: "Users fetched successfully",
+      count: users.length,
+      users,
+    });
+  } catch (err) {
+    console.log("FETCH USERS ERROR 👉", err);
 
-      return NextResponse.json(result, { status: 200 });
-    } catch (err) {
-      return NextResponse.json(
-        { error: err.message },
-        { status: 400 }
-      );
-    }
+    return NextResponse.json(
+      { error: err.message || "Failed to fetch users" },
+      { status: 500 }
+    );
   }
-);
+}

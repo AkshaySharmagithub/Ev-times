@@ -9,6 +9,7 @@ export type HomepageArticle = {
   publishedAt: string;
   content: string[];
   icon?: string;
+  image?: string;
   large?: boolean;
 };
 export const coverStoryArticle: HomepageArticle = {

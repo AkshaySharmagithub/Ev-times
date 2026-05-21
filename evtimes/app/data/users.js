@@ -1,11 +1,8 @@
 export async function getUsers() {
-
-
-  const res = await fetch("http://localhost:3000/api/admin/fetchUsers", {
+  const res = await fetch("/api/admin/fetchUsers", {
     method: "GET",
-    headers: {
-    
-    },
+    credentials: "include",
+    cache: "no-store",
   });
 
   const data = await res.json();
@@ -13,8 +10,11 @@ export async function getUsers() {
   console.log("API DATA 👉", data);
 
   if (!res.ok) {
-    throw new Error("Failed ❌");
+    throw new Error(data?.error || data?.message || "Failed ❌");
   }
 
-  return data.users || [];
+  if (Array.isArray(data?.users)) return data.users;
+  if (Array.isArray(data)) return data;
+
+  return [];
 }

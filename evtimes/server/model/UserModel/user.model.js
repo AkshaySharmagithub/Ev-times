@@ -76,7 +76,10 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
-    lastLogin: Date,
+    lastLogin: {
+      type: Date,
+      default: null,
+    },
 
     status: {
       type: String,
@@ -84,13 +87,13 @@ const userSchema = new mongoose.Schema(
       default: "active",
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    collection: "users",
+  }
 );
 
 const User =
-  mongoose.models.User || mongoose.model("User", userSchema); 
+  mongoose.models.User || mongoose.model("User", userSchema, "users");
 
 export default User;
-
-
-

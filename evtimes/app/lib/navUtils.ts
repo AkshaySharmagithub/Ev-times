@@ -56,35 +56,12 @@ export function mapCategoriesToNavLinks(
 
 export async function fetchCategoryNavLinks(): Promise<NavLinkItem[]> {
   try {
-    const response = await fetch("/api/admin/Categories", { 
-      cache: "no-store",
-      headers: { "Content-Type": "application/json" }
-    });
-    
-    if (!response.ok) {
-      console.error("Categories API failed:", response.status);
-      return navLinks;
-    }
-    
+    const response = await fetch("/api/admin/Categories", { cache: "no-store" });
     const payload = await response.json();
     const categories = Array.isArray(payload?.data) ? payload.data : [];
-    
-    if (categories.length === 0) return navLinks;
-    
-    const links: NavLinkItem[] = categories
-      .filter((cat: { name?: string }) => {
-        const name = cat?.name?.trim();
-        return name && name.toLowerCase() !== "ev";
-      })
-      .map((cat: { name: string; icon?: string }) => ({
-        label: cat.name.trim(),
-        href: getCategoryHref(cat.name.trim()),
-        icon: cat.icon || "",
-      }));
-
+    const links = mapCategoriesToNavLinks(categories);
     return links.length > 0 ? sortNavLinks(links) : navLinks;
-  } catch (err) {
-    console.error("fetchCategoryNavLinks error:", err);
+  } catch {
     return navLinks;
   }
 }

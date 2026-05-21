@@ -1,10 +1,4 @@
-export type NavLinkItem = {
-  label: string;
-  href: string;
-  icon?: string;
-};
-
-export const navLinks: NavLinkItem[] = [
+export const navLinks = [
   { label: "Vehicles", href: "/vehicle" },
   { label: "Charging", href: "/charging" },
   { label: "Policy", href: "/policy" },
